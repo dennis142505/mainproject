@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Edit Doctor - Dr. {{ doctor.doctor_name }}</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #2c3e50;
+            --secondary: #3498db;
+            --accent: #1abc9c;
+            --danger: #e74c3c;
+            --light: #f8f9fa;
+            --dark: #343a40;
+            --gray: #6c757d;
+            --card-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            --transition: all 0.3s ease;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            color: #333;
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+
+        /* Navigation */
+        .navbar {
+            background: linear-gradient(90deg, var(--primary) 0%, #1a2530 100%);
+            padding: 18px 30px;
+            display: flex;
+            justify-content: center;
+            gap: 40px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        .navbar a {
+            color: white;
+            text-decoration: none;
+            font-size: 1.1rem;
+            font-weight: 600;
+            padding: 10px 20px;
+            border-radius: 8px;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .navbar a:hover {
+            background: rgba(255, 255, 255, 0.15);
+            transform: translateY(-2px);
+        }
+
+        .navbar a i {
+            font-size: 1.2rem;
+        }
+
+        /* Form Container */
+        .form-container {
+            width: 90%;
+            max-width: 700px;
+            background: white;
+            margin: 40px auto;
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: var(--card-shadow);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .form-container::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 5px;
+            background: linear-gradient(90deg, var(--accent), var(--secondary));
+        }
+
+        /* Form Header */
+        .form-header {
+            text-align: center;
+            margin-bottom: 35px;
+            position: relative;
+        }
+
+        .form-header h2 {
+            font-size: 2.2rem;
+            color: var(--primary);
+            margin-bottom: 10px;
+            font-weight: 700;
+        }
+
+        .form-header p {
+            color: var(--gray);
+            font-size: 1.1rem;
+        }
+
+        .doctor-id {
+            position: absolute;
+            top: 0;
+            right: 0;
+            background: var(--light);
+            color: var(--primary);
+            padding: 6px 15px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+
+        /* Form Groups */
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        @media (max-width: 768px) {
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        label {
+            display: block;
+            margin-bottom: 10px;
+            font-weight: 600;
+            color: var(--primary);
+            font-size: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        label i {
+            color: var(--accent);
+            font-size: 1.1rem;
+        }
+
+        /* Form Inputs */
+        input, select {
+            width: 100%;
+            padding: 14px 18px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 1rem;
+            font-family: inherit;
+            transition: var(--transition);
+            background: white;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(26, 188, 156, 0.1);
+        }
+
+        input[type="number"] {
+            -moz-appearance: textfield;
+        }
+
+        input[type="number"]::-webkit-outer-spin-button,
+        input[type="number"]::-webkit-inner-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+
+        /* Image Preview */
+        .image-upload {
+            margin-top: 10px;
+        }
+
+        .preview-container {
+            margin-top: 15px;
+            text-align: center;
+        }
+
+        .current-image {
+            font-size: 0.95rem;
+            color: var(--gray);
+            margin-bottom: 10px;
+            display: block;
+        }
+
+        img.preview {
+            width: 160px;
+            height: 160px;
+            object-fit: cover;
+            border-radius: 12px;
+            border: 3px solid #e0e0e0;
+            transition: var(--transition);
+        }
+
+        img.preview:hover {
+            transform: scale(1.05);
+            border-color: var(--accent);
+        }
+
+        .no-image {
+            width: 160px;
+            height: 160px;
+            background: var(--light);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--gray);
+            font-size: 0.9rem;
+            border: 2px dashed #ddd;
+            margin: 0 auto;
+        }
+
+        /* Submit Button */
+        .btn-submit {
+            width: 100%;
+            padding: 16px;
+            background: linear-gradient(90deg, var(--accent) 0%, #16a085 100%);
+            border: none;
+            color: white;
+            border-radius: 10px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            margin-top: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .btn-submit:hover {
+            background: linear-gradient(90deg, #16a085 0%, #149174 100%);
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px rgba(26, 188, 156, 0.3);
+        }
+
+        .btn-submit:active {
+            transform: translateY(-1px);
+        }
+
+        /* Form Status */
+        .form-note {
+            text-align: center;
+            margin-top: 25px;
+            padding: 15px;
+            background: var(--light);
+            border-radius: 10px;
+            color: var(--gray);
+            font-size: 0.95rem;
+            border-left: 4px solid var(--accent);
+        }
+
+        /* Required Field Indicator */
+        .required::after {
+            content: " *";
+            color: var(--danger);
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .navbar {
+                flex-wrap: wrap;
+                gap: 15px;
+                padding: 15px;
+            }
+
+            .navbar a {
+                font-size: 1rem;
+                padding: 8px 15px;
+            }
+
+            .form-container {
+                padding: 30px 25px;
+                margin: 30px auto;
+            }
+
+            .form-header h2 {
+                font-size: 1.8rem;
+            }
+
+            .doctor-id {
+                position: relative;
+                margin-top: 15px;
+                display: inline-block;
+                right: auto;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .form-container {
+                padding: 25px 20px;
+            }
+
+            input, select {
+                padding: 12px 15px;
+            }
+
+            img.preview {
+                width: 140px;
+                height: 140px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="navbar">
+    <a href="{% url 'doctors-list' %}">
+        <i class="fas fa-user-md"></i>
+        Doctors List
+    </a>
+    <a href="{% url 'users-list' %}">
+        <i class="fas fa-users"></i>
+        View Users
+    </a>
+    <a href="{% url 'reports-list' %}">
+        <i class="fas fa-chart-line"></i>
+        Most Viewed
+    </a>
+    <a href="{% url 'add-doctor' %}">
+        <i class="fas fa-plus-circle"></i>
+        Add Doctor
+    </a>
+</div>
+
+<div class="form-container">
+    <div class="form-header">
+        <h2>Edit Doctor Profile</h2>
+        <p>Update doctor information below</p>
+        <span class="doctor-id">ID: {{ doctor.id }}</span>
+    </div>
+
+    <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+
+        <div class="form-row">
+            <!-- Doctor Name -->
+            <div class="form-group">
+                <label class="required">
+                    <i class="fas fa-user-md"></i>
+                    Doctor Name
+                </label>
+                <input type="text" name="doctor_name" value="{{ doctor.doctor_name }}" required 
+                       placeholder="Enter doctor's full name">
+            </div>
+
+            <!-- Department -->
+            <div class="form-group">
+                <label class="required">
+                    <i class="fas fa-building"></i>
+                    Department
+                </label>
+                <input type="text" name="department" value="{{ doctor.department }}" required 
+                       placeholder="Enter department name">
+            </div>
+        </div>
+
+        <div class="form-row">
+            <!-- Specialization -->
+            <div class="form-group">
+                <label class="required">
+                    <i class="fas fa-stethoscope"></i>
+                    Specialization
+                </label>
+                <select name="specialization" required>
+                    <option value="">Select specialization</option>
+                    {% for sp in specializations %}
+                        <option value="{{ sp }}" {% if doctor.specialization == sp %}selected{% endif %}>
+                            {{ sp }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <!-- Experience -->
+            <div class="form-group">
+                <label class="required">
+                    <i class="fas fa-award"></i>
+                    Experience (Years)
+                </label>
+                <input type="number" name="experience" value="{{ doctor.experience }}" min="0" required 
+                       placeholder="Years of experience">
+            </div>
+        </div>
+
+        <div class="form-row">
+            <!-- Contact -->
+            <div class="form-group">
+                <label>
+                    <i class="fas fa-phone"></i>
+                    Contact
+                </label>
+                <input type="text" name="contact" value="{{ doctor.contant }}" 
+                       placeholder="Enter contact number">
+            </div>
+
+            <!-- Available Date -->
+            <div class="form-group">
+                <label>
+                    <i class="fas fa-calendar-alt"></i>
+                    Available Date
+                </label>
+                <input type="date" name="available_date" value="{{ doctor.available_date|date:'Y-m-d' }}">
+            </div>
+        </div>
+
+        <!-- Image -->
+        <div class="form-group">
+            <label>
+                <i class="fas fa-camera"></i>
+                Doctor Photo
+            </label>
+            <div class="image-upload">
+                <input type="file" name="image" accept="image/*">
+            </div>
+            
+            <div class="preview-container">
+                <span class="current-image">Current Photo:</span>
+                {% if doctor.image %}
+                    <img src="{{ doctor.image.url }}" class="preview" alt="Current Doctor Photo">
+                {% else %}
+                    <div class="no-image">
+                        <i class="fas fa-user-md"></i>
+                        <span>No Image</span>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <button type="submit" class="btn-submit">
+            <i class="fas fa-save"></i>
+            Update Doctor
+        </button>
+
+        <div class="form-note">
+            <i class="fas fa-info-circle"></i>
+            Fields marked with * are required. All changes will be saved immediately.
+        </div>
+    </form>
+</div>
+
+</body>
+</html>

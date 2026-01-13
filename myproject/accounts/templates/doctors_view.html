@@ -1,0 +1,574 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dr. {{ doctor.doctor_name }} - {{ doctor.specialization }}</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #2c3e50;
+            --secondary: #3498db;
+            --success: #2ecc71;
+            --danger: #e74c3c;
+            --accent: #1abc9c;
+            --light: #f8f9fa;
+            --dark: #34495e;
+            --card-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+            --transition: all 0.3s ease;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #f2f5f7 0%, #e6e9ef 100%);
+            color: #333;
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+
+        /* Navigation Bar */
+        .navbar {
+            background: linear-gradient(90deg, var(--primary) 0%, #1a2530 100%);
+            padding: 18px 30px;
+            display: flex;
+            justify-content: center;
+            gap: 40px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .navbar a {
+            color: white;
+            font-size: 1.1rem;
+            font-weight: 600;
+            text-decoration: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .navbar a:hover {
+            background: rgba(255, 255, 255, 0.15);
+            transform: translateY(-2px);
+        }
+
+        .navbar a i {
+            font-size: 1.2rem;
+        }
+
+        /* Main Content */
+        .main-container {
+            max-width: 900px;
+            margin: 40px auto;
+            padding: 0 20px;
+        }
+
+        /* Profile Card */
+        .profile-card {
+            background: white;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: var(--card-shadow);
+            transition: var(--transition);
+        }
+
+        .profile-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.12);
+        }
+
+        /* Profile Header */
+        .profile-header {
+            position: relative;
+            text-align: center;
+            padding: 40px 30px;
+            background: linear-gradient(135deg, var(--primary) 0%, #3498db 100%);
+            color: white;
+        }
+
+        .profile-image-container {
+            position: relative;
+            width: 200px;
+            height: 200px;
+            margin: 0 auto 25px;
+            border-radius: 50%;
+            overflow: hidden;
+            border: 6px solid rgba(255, 255, 255, 0.3);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+
+        .profile-image {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: var(--transition);
+        }
+
+        .profile-image-container:hover .profile-image {
+            transform: scale(1.05);
+        }
+
+        .doctor-name {
+            font-size: 2.2rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+            letter-spacing: 0.5px;
+        }
+
+        .doctor-specialist {
+            font-size: 1.4rem;
+            opacity: 0.9;
+            margin-bottom: 15px;
+            font-weight: 500;
+        }
+
+        .doctor-experience {
+            display: inline-block;
+            background: rgba(255, 255, 255, 0.2);
+            padding: 10px 25px;
+            border-radius: 50px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            backdrop-filter: blur(10px);
+            border: 2px solid rgba(255, 255, 255, 0.3);
+        }
+
+        .doctor-experience i {
+            margin-right: 8px;
+        }
+
+        /* Details Section */
+        .details-section {
+            padding: 40px;
+        }
+
+        .section-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid var(--accent);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .section-title i {
+            color: var(--accent);
+            font-size: 1.3rem;
+        }
+
+        .section-content {
+            font-size: 1.1rem;
+            color: var(--dark);
+            line-height: 1.8;
+            padding: 20px;
+            background: var(--light);
+            border-radius: 12px;
+            border-left: 4px solid var(--accent);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+        }
+
+        .section-content p {
+            margin-bottom: 15px;
+        }
+
+        .section-content p:last-child {
+            margin-bottom: 0;
+        }
+
+        /* Contact Info */
+        .contact-info {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-top: 30px;
+        }
+
+        .contact-item {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+            transition: var(--transition);
+            border: 1px solid #eaeaea;
+        }
+
+        .contact-item:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.08);
+            border-color: var(--accent);
+        }
+
+        .contact-icon {
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(135deg, var(--accent) 0%, #16a085 100%);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.3rem;
+        }
+
+        .contact-details h4 {
+            font-size: 1rem;
+            color: var(--primary);
+            margin-bottom: 5px;
+            font-weight: 600;
+        }
+
+        .contact-details p {
+            color: var(--dark);
+            font-size: 1.1rem;
+            font-weight: 500;
+        }
+
+        /* Action Buttons */
+        .action-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            padding: 40px;
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            border-top: 1px solid rgba(0, 0, 0, 0.05);
+        }
+
+        .action-btn {
+            padding: 15px 35px;
+            border: none;
+            border-radius: 10px;
+            color: white;
+            font-weight: 600;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            min-width: 160px;
+            text-decoration: none;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .action-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+        }
+
+        .back-btn {
+            background: linear-gradient(90deg, var(--secondary) 0%, #2980b9 100%);
+        }
+
+        .back-btn:hover {
+            background: linear-gradient(90deg, #2980b9 0%, #1c6ea4 100%);
+        }
+
+        .edit-btn {
+            background: linear-gradient(90deg, var(--success) 0%, #27ae60 100%);
+        }
+
+        .edit-btn:hover {
+            background: linear-gradient(90deg, #27ae60 0%, #219653 100%);
+        }
+
+        .delete-btn {
+            background: linear-gradient(90deg, var(--danger) 0%, #c0392b 100%);
+        }
+
+        .delete-btn:hover {
+            background: linear-gradient(90deg, #c0392b 0%, #a93226 100%);
+        }
+
+        /* Stats Section */
+        .stats-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-top: 40px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            text-align: center;
+            box-shadow: var(--card-shadow);
+            transition: var(--transition);
+            border-top: 4px solid var(--accent);
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1);
+        }
+
+        .stat-icon {
+            font-size: 2.5rem;
+            color: var(--accent);
+            margin-bottom: 15px;
+        }
+
+        .stat-number {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 5px;
+        }
+
+        .stat-label {
+            color: #666;
+            font-size: 0.95rem;
+            font-weight: 500;
+        }
+
+        /* Footer */
+        .footer {
+            text-align: center;
+            padding: 30px;
+            color: #666;
+            font-size: 0.95rem;
+            margin-top: 40px;
+            border-top: 1px solid rgba(0, 0, 0, 0.05);
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .navbar {
+                flex-wrap: wrap;
+                gap: 15px;
+                padding: 15px;
+            }
+
+            .navbar a {
+                font-size: 1rem;
+                padding: 8px 15px;
+            }
+
+            .profile-header {
+                padding: 30px 20px;
+            }
+
+            .doctor-name {
+                font-size: 1.8rem;
+            }
+
+            .doctor-specialist {
+                font-size: 1.2rem;
+            }
+
+            .details-section {
+                padding: 30px 20px;
+            }
+
+            .action-buttons {
+                flex-direction: column;
+                gap: 15px;
+                padding: 30px 20px;
+            }
+
+            .action-btn {
+                min-width: 100%;
+            }
+
+            .profile-image-container {
+                width: 180px;
+                height: 180px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .profile-image-container {
+                width: 150px;
+                height: 150px;
+            }
+
+            .doctor-name {
+                font-size: 1.6rem;
+            }
+
+            .section-content {
+                padding: 15px;
+                font-size: 1rem;
+            }
+
+            .contact-info {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Navigation Bar -->
+    <nav class="navbar">
+        <a href="{% url 'doctors-list' %}">
+            <i class="fas fa-user-md"></i>
+            Doctors List
+        </a>
+        <a href="{% url 'users-list' %}">
+            <i class="fas fa-users"></i>
+            View Users
+        </a>
+        <a href="{% url 'reports-list' %}">
+            <i class="fas fa-chart-line"></i>
+            Most Viewed
+        </a>
+        <a href="{% url 'add-doctor' %}">
+            <i class="fas fa-plus-circle"></i>
+            Add Doctor
+        </a>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="main-container">
+
+        <!-- Profile Card -->
+        <div class="profile-card">
+            
+            <!-- Profile Header -->
+            <div class="profile-header">
+                <div class="profile-image-container">
+                    {% if doctor.image %}
+                        <img src="{{ doctor.image.url }}" alt="Dr. {{ doctor.doctor_name }}" class="profile-image">
+                    {% else %}
+                        <img src="{% static 'default_doctor.jpg' %}" alt="Dr. {{ doctor.doctor_name }}" class="profile-image">
+                    {% endif %}
+                </div>
+
+                <h1 class="doctor-name">Dr. {{ doctor.doctor_name }}</h1>
+                <p class="doctor-specialist">{{ doctor.specialization }}</p>
+                <div class="doctor-experience">
+                    <i class="fas fa-award"></i>
+                    Experience: {{ doctor.experience }} Years
+                </div>
+            </div>
+
+            <!-- Details Section -->
+            <div class="details-section">
+                {% if doctor.contant %}
+                    <h3 class="section-title">
+                        <i class="fas fa-file-medical-alt"></i>
+                        About / Details
+                    </h3>
+                    <div class="section-content">
+                        {{ doctor.contant|linebreaks }}
+                    </div>
+                {% endif %}
+
+                <!-- Contact Information -->
+                <div class="contact-info">
+                    <div class="contact-item">
+                        <div class="contact-icon">
+                            <i class="fas fa-briefcase-medical"></i>
+                        </div>
+                        <div class="contact-details">
+                            <h4>Specialization</h4>
+                            <p>{{ doctor.specialization }}</p>
+                        </div>
+                    </div>
+
+                    <div class="contact-item">
+                        <div class="contact-icon">
+                            <i class="fas fa-calendar-alt"></i>
+                        </div>
+                        <div class="contact-details">
+                            <h4>Experience</h4>
+                            <p>{{ doctor.experience }} Years</p>
+                        </div>
+                    </div>
+
+                    {% if doctor.contact %}
+                    <div class="contact-item">
+                        <div class="contact-icon">
+                            <i class="fas fa-phone-alt"></i>
+                        </div>
+                        <div class="contact-details">
+                            <h4>Contact</h4>
+                            <p>{{ doctor.contact }}</p>
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="action-buttons">
+                <a href="{% url 'doctors-list' %}" class="action-btn back-btn">
+                    <i class="fas fa-arrow-left"></i>
+                    Back to List
+                </a>
+                <a href="{% url 'edit-doctor' doctor.id %}" class="action-btn edit-btn">
+                    <i class="fas fa-edit"></i>
+                    Edit Profile
+                </a>
+                <a href="{% url 'delete-doctor' doctor.id %}" class="action-btn delete-btn">
+                    <i class="fas fa-trash-alt"></i>
+                    Delete Profile
+                </a>
+            </div>
+        </div>
+
+        <!-- Statistics Section -->
+        <div class="stats-container">
+            <div class="stat-card">
+                <div class="stat-icon">
+                    <i class="fas fa-user-clock"></i>
+                </div>
+                <div class="stat-number">{{ doctor.experience }}+</div>
+                <div class="stat-label">Years Experience</div>
+            </div>
+            
+
+            <div class="stat-card">
+                <div class="stat-icon">
+                    <i class="fas fa-stethoscope"></i>
+                </div>
+                <div class="stat-number">24/7</div>
+                <div class="stat-label">Availability</div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon">
+                    <i class="fas fa-star"></i>
+                </div>
+                <div class="stat-number">4.8</div>
+                <div class="stat-label">Patient Rating</div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon">
+                    <i class="fas fa-hospital-user"></i>
+                </div>
+                <div class="stat-number">1000+</div>
+                <div class="stat-label">Patients Served</div>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <div class="footer">
+            <p>© 2023 Medical Directory | Dr. {{ doctor.doctor_name }} - {{ doctor.specialization }}</p>
+            <p>Last Updated: {% now "F d, Y" %}</p>
+        </div>
+    </div>
+
+</body>
+</html>

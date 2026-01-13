@@ -1,0 +1,764 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MediCare Hub - Doctors Directory</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #2c3e50;
+            --secondary: #3498db;
+            --success: #4CAF50;
+            --danger: #e74c3c;
+            --warning: #f39c12;
+            --light: #f8f9fa;
+            --dark: #343a40;
+            --gray: #6c757d;
+            --light-blue: #e8f4fc;
+            --hospital-color: #9b59b6;
+            --card-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+            --transition: all 0.3s ease;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            color: #333;
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+
+        /* Header & Navigation */
+        .navbar {
+            background: linear-gradient(90deg, var(--primary) 0%, #1a2530 100%);
+            padding: 18px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: white;
+            font-size: 1.8rem;
+            font-weight: 700;
+            text-decoration: none;
+        }
+
+        .logo i {
+            color: var(--secondary);
+            font-size: 2rem;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 35px;
+        }
+
+        .nav-links a {
+            color: white;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 1.05rem;
+            padding: 8px 16px;
+            border-radius: 8px;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .nav-links a:hover {
+            background: rgba(255, 255, 255, 0.15);
+            transform: translateY(-2px);
+        }
+
+        .nav-links a.active {
+            background: var(--secondary);
+            box-shadow: 0 4px 12px rgba(52, 152, 219, 0.3);
+        }
+
+        /* Hospital Banner */
+        .hospital-banner {
+            background: linear-gradient(90deg, var(--hospital-color) 0%, #8e44ad 100%);
+            color: white;
+            padding: 25px 30px;
+            margin: 20px auto 0;
+            max-width: 1400px;
+            border-radius: 0 0 15px 15px;
+            box-shadow: 0 5px 25px rgba(155, 89, 182, 0.2);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .hospital-info {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .hospital-icon {
+            background: white;
+            color: var(--hospital-color);
+            width: 60px;
+            height: 60px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.8rem;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .hospital-details h2 {
+            font-size: 1.8rem;
+            margin-bottom: 5px;
+            font-weight: 700;
+        }
+
+        .hospital-details p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .hospital-stats {
+            display: flex;
+            gap: 30px;
+            text-align: center;
+        }
+
+        .stat-item {
+            padding: 0 20px;
+        }
+
+        .stat-number {
+            font-size: 2.2rem;
+            font-weight: 700;
+            display: block;
+        }
+
+        .stat-label {
+            font-size: 0.95rem;
+            opacity: 0.85;
+        }
+
+        /* Page Header */
+        .page-header {
+            text-align: center;
+            padding: 40px 20px 30px;
+            background: linear-gradient(90deg, rgba(44, 62, 80, 0.05) 0%, rgba(52, 152, 219, 0.05) 100%);
+            margin-bottom: 30px;
+        }
+
+        .page-header h1 {
+            font-size: 2.8rem;
+            color: var(--primary);
+            margin-bottom: 15px;
+            font-weight: 800;
+        }
+
+        .page-header p {
+            font-size: 1.2rem;
+            color: var(--gray);
+            max-width: 700px;
+            margin: 0 auto;
+        }
+
+        /* Search Section */
+        .search-section {
+            max-width: 800px;
+            margin: 0 auto 40px;
+            padding: 0 20px;
+        }
+
+        .search-container {
+            position: relative;
+            width: 100%;
+        }
+
+        .search-box {
+            width: 100%;
+            padding: 18px 25px 18px 55px;
+            font-size: 1.1rem;
+            border-radius: 12px;
+            border: 2px solid #d1d8e0;
+            background: white;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+            transition: var(--transition);
+        }
+
+        .search-box:focus {
+            outline: none;
+            border-color: var(--secondary);
+            box-shadow: 0 5px 20px rgba(52, 152, 219, 0.15);
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 20px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--gray);
+            font-size: 1.3rem;
+        }
+
+        .search-hint {
+            text-align: center;
+            margin-top: 12px;
+            color: var(--gray);
+            font-size: 0.95rem;
+        }
+
+        /* Doctors Grid */
+        .doctor-container {
+            width: 95%;
+            max-width: 1400px;
+            margin: 0 auto 60px;
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 30px;
+            padding: 0 20px;
+        }
+
+        /* Doctor Card */
+        .doctor-card {
+            background: white;
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: var(--card-shadow);
+            transition: var(--transition);
+            position: relative;
+            border: 1px solid #eaeaea;
+        }
+
+        .doctor-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.12);
+        }
+
+        .doctor-image-container {
+            height: 220px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .doctor-image {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: var(--transition);
+        }
+
+        .doctor-card:hover .doctor-image {
+            transform: scale(1.05);
+        }
+
+        .availability-badge {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: var(--success);
+            color: white;
+            padding: 6px 15px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .hospital-badge {
+            position: absolute;
+            top: 15px;
+            left: 15px;
+            background: var(--hospital-color);
+            color: white;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .doctor-info {
+            padding: 25px;
+        }
+
+        .doctor-name {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .doctor-name i {
+            color: var(--secondary);
+        }
+
+        .doctor-specialization {
+            color: var(--secondary);
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 15px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .doctor-details {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .detail-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: var(--gray);
+            font-size: 0.95rem;
+        }
+
+        .detail-item i {
+            width: 20px;
+            color: var(--primary);
+        }
+
+        .hospital-item {
+            background: rgba(155, 89, 182, 0.1);
+            padding: 10px 15px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin: 10px 0;
+        }
+
+        .hospital-item i {
+            color: var(--hospital-color);
+        }
+
+        .available-date {
+            background: var(--light-blue);
+            padding: 12px 15px;
+            border-radius: 10px;
+            margin: 15px 0;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 600;
+        }
+
+        .available-date i {
+            color: var(--success);
+            font-size: 1.2rem;
+        }
+
+        .card-buttons {
+            display: flex;
+            gap: 12px;
+            margin-top: 20px;
+        }
+
+        .card-buttons a {
+            flex: 1;
+            text-decoration: none;
+        }
+
+        .view-btn, .edit-btn, .delete-btn {
+            padding: 12px 0;
+            border: none;
+            border-radius: 10px;
+            color: white;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: var(--transition);
+        }
+
+        .view-btn {
+            background: var(--secondary);
+        }
+
+        .view-btn:hover {
+            background: #2980b9;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(52, 152, 219, 0.3);
+        }
+
+        .edit-btn {
+            background: var(--success);
+        }
+
+        .edit-btn:hover {
+            background: #3d8b40;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(76, 175, 80, 0.3);
+        }
+
+        .delete-btn {
+            background: var(--danger);
+        }
+
+        .delete-btn:hover {
+            background: #c0392b;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(231, 76, 60, 0.3);
+        }
+
+        /* Empty State */
+        .empty-state {
+            grid-column: 1 / -1;
+            text-align: center;
+            padding: 60px 20px;
+            background: white;
+            border-radius: 16px;
+            box-shadow: var(--card-shadow);
+        }
+
+        .empty-state i {
+            font-size: 4rem;
+            color: #ddd;
+            margin-bottom: 20px;
+        }
+
+        .empty-state h3 {
+            font-size: 1.8rem;
+            color: var(--gray);
+            margin-bottom: 10px;
+        }
+
+        .empty-state p {
+            color: var(--gray);
+            font-size: 1.1rem;
+            max-width: 500px;
+            margin: 0 auto 30px;
+        }
+
+        .add-doctor-btn {
+            display: inline-block;
+            background: var(--secondary);
+            color: white;
+            padding: 15px 30px;
+            border-radius: 10px;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 1.1rem;
+            transition: var(--transition);
+        }
+
+        .add-doctor-btn:hover {
+            background: #2980b9;
+            transform: translateY(-3px);
+        }
+
+        /* Footer */
+        .footer {
+            background: var(--primary);
+            color: white;
+            text-align: center;
+            padding: 25px;
+            margin-top: 60px;
+        }
+
+        .footer p {
+            opacity: 0.8;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 1024px) {
+            .doctor-container {
+                grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+                gap: 25px;
+            }
+            
+            .hospital-banner {
+                flex-direction: column;
+                text-align: center;
+                gap: 20px;
+            }
+            
+            .hospital-stats {
+                justify-content: center;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .navbar {
+                flex-direction: column;
+                gap: 20px;
+                padding: 20px;
+            }
+
+            .nav-links {
+                gap: 15px;
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+
+            .hospital-details h2 {
+                font-size: 1.5rem;
+            }
+            
+            .stat-number {
+                font-size: 1.8rem;
+            }
+
+            .page-header h1 {
+                font-size: 2.2rem;
+            }
+
+            .page-header p {
+                font-size: 1.1rem;
+            }
+
+            .doctor-container {
+                grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+            }
+
+            .card-buttons {
+                flex-direction: column;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .nav-links a {
+                font-size: 0.95rem;
+                padding: 8px 12px;
+            }
+
+            .hospital-banner {
+                padding: 20px;
+            }
+            
+            .hospital-stats {
+                flex-direction: column;
+                gap: 15px;
+            }
+            
+            .stat-item {
+                padding: 10px;
+            }
+
+            .page-header h1 {
+                font-size: 1.8rem;
+            }
+
+            .doctor-container {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Navigation Bar -->
+    <nav class="navbar">
+        <a href="#" class="logo">
+            <i class="fas fa-stethoscope"></i>
+            <span>MediCare Hub</span>
+        </a>
+
+        <div class="nav-links">
+            <a href="/reports/" class="active">
+                <i class="fas fa-chart-line"></i>
+                Most Viewed
+            </a>
+            <a href="/users/">
+                <i class="fas fa-users"></i>
+                View Users
+            </a>
+            <a href="/add-doctor/">
+                <i class="fas fa-user-plus"></i>
+                Add Doctor
+            </a>
+        </div>
+    </nav>
+
+    <!-- Hospital Banner -->
+    <div class="hospital-banner">
+        <div class="hospital-info">
+            <div class="hospital-icon">
+                <i class="fas fa-hospital"></i>
+            </div>
+            <div class="hospital-details">
+                <h2> City Care Hospital</h2>
+                <p>
+                    <i class="fas fa-map-marker-alt"></i>
+                    <span>City Center • Premier Healthcare Institution • Established 2005</span>
+                </p>
+            </div>
+        </div>
+        
+        <div class="hospital-stats">
+            <div class="stat-item">
+                <span class="stat-number">{{ doctors|length }}</span>
+                <span class="stat-label">Doctors</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-number">24/7</span>
+                <span class="stat-label">Emergency</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-number">98%</span>
+                <span class="stat-label">Satisfaction</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Page Header -->
+    <header class="page-header">
+        <h1>Our Medical Specialists</h1>
+        <p>Browse through our network of certified doctors and healthcare professionals at Care Hospital. Find the right specialist for your needs.</p>
+    </header>
+
+    <!-- Search Section -->
+    <section class="search-section">
+        <div class="search-container">
+            <i class="fas fa-search search-icon"></i>
+            <input type="text" class="search-box" placeholder="Search by name, specialization, or availability...">
+        </div>
+        <p class="search-hint">Search across {{ doctors|length }} doctors at  Care Hospital</p>
+    </section>
+
+    <!-- Doctors Grid -->
+    <main class="doctor-container">
+        {% for doctor in doctors %}
+            <div class="doctor-card">
+                <div class="doctor-image-container">
+                    {% if doctor.image %}
+                        <img src="{{ doctor.image.url }}" alt="Dr. {{ doctor.doctor_name }}" class="doctor-image">
+                    {% else %}
+                        <img src="/static/default-doctor.jpg" alt="Doctor" class="doctor-image">
+                    {% endif %}
+                    <span class="availability-badge">Available</span>
+                    
+                </div>
+
+                <div class="doctor-info">
+                    <h3 class="doctor-name">
+                        <i class="fas fa-user-md"></i>
+                        Dr. {{ doctor.doctor_name }}
+                    </h3>
+                    
+                    <p class="doctor-specialization">{{ doctor.specialization }}</p>
+                    
+                    <div class="doctor-details">
+                        <div class="detail-item">
+                            <i class="fas fa-graduation-cap"></i>
+                            <span>Board Certified Specialist</span>
+                        </div>
+                        <div class="detail-item">
+                            <i class="fas fa-star"></i>
+                            <span>4.8/5 Patient Rating</span>
+                        </div>
+                        <div class="detail-item">
+                            <i class="fas fa-clock"></i>
+                            <span>10+ Years Experience</span>
+                        </div>
+                        
+                        <div class="hospital-item">
+                            <i class="fas fa-hospital"></i>
+                            <span><strong> City Care Hospital</strong> • City Center</span>
+                        </div>
+                    </div>
+
+                    <div class="available-date">
+                        <i class="fas fa-calendar-check"></i>
+                        <span>Next Available: {{ doctor.available_date|date:"F d, Y" }}</span>
+                    </div>
+
+                    <div class="card-buttons">
+                        <a href="/doctor-detail/{{ doctor.id }}/">
+                            <button class="view-btn">
+                                <i class="fas fa-eye"></i>
+                                View Profile
+                            </button>
+                        </a>
+                        <a href="/doctor/edit/{{ doctor.id }}/">
+                            <button class="edit-btn">
+                                <i class="fas fa-edit"></i>
+                                Edit
+                            </button>
+                        </a>
+                        <a href="/doctor/delete/{{ doctor.id }}/">
+                            <button class="delete-btn">
+                                <i class="fas fa-trash-alt"></i>
+                                Delete
+                            </button>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        {% empty %}
+            <div class="empty-state">
+                <i class="fas fa-user-md"></i>
+                <h3>No Doctors Found</h3>
+                <p>There are currently no doctors at Care Hospital. Please add a new doctor to get started.</p>
+                <a href="/add-doctor/" class="add-doctor-btn">
+                    <i class="fas fa-plus-circle"></i>
+                    Add First Doctor
+                </a>
+            </div>
+        {% endfor %}
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <p>&copy; 2023 Care Hospital, City Center. All rights reserved. | Providing quality healthcare since 2005</p>
+    </footer>
+
+    <!-- JavaScript for Search Functionality -->
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const searchBox = document.querySelector('.search-box');
+            const doctorCards = document.querySelectorAll('.doctor-card');
+            
+            searchBox.addEventListener('input', function() {
+                const searchTerm = this.value.toLowerCase().trim();
+                
+                doctorCards.forEach(card => {
+                    const doctorName = card.querySelector('.doctor-name').textContent.toLowerCase();
+                    const specialization = card.querySelector('.doctor-specialization').textContent.toLowerCase();
+                    const availability = card.querySelector('.available-date span').textContent.toLowerCase();
+                    
+                    if (doctorName.includes(searchTerm) || 
+                        specialization.includes(searchTerm) || 
+                        availability.includes(searchTerm)) {
+                        card.style.display = 'block';
+                    } else {
+                        card.style.display = 'none';
+                    }
+                });
+            });
+        });
+    </script>
+
+</body>
+</html>

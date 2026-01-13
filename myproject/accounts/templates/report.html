@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Most Viewed Doctors - Monthly Analytics Report</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #2c3e50;
+            --secondary: #3498db;
+            --success: #4CAF50;
+            --accent: #1abc9c;
+            --light: #f8f9fa;
+            --dark: #343a40;
+            --gray: #6c757d;
+            --card-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            --transition: all 0.3s ease;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #f0f4f8 0%, #e2e8f0 100%);
+            color: #333;
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+
+        /* Navigation Bar */
+        .navbar {
+            background: linear-gradient(90deg, var(--primary) 0%, #1a2530 100%);
+            padding: 20px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            color: white;
+        }
+
+        .brand i {
+            font-size: 1.8rem;
+            color: var(--accent);
+        }
+
+        .brand h1 {
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 25px;
+        }
+
+        .nav-links a {
+            color: white;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 1.05rem;
+            padding: 10px 20px;
+            border-radius: 8px;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .nav-links a:hover {
+            background: rgba(255, 255, 255, 0.15);
+            transform: translateY(-2px);
+        }
+
+        .nav-links a.active {
+            background: var(--accent);
+            box-shadow: 0 4px 15px rgba(26, 188, 156, 0.3);
+        }
+
+        /* Report Header */
+        .report-header {
+            text-align: center;
+            padding: 50px 20px 30px;
+            background: linear-gradient(135deg, rgba(76, 175, 80, 0.1) 0%, rgba(52, 152, 219, 0.1) 100%);
+            margin-bottom: 30px;
+        }
+
+        .report-header h2 {
+            font-size: 2.5rem;
+            color: var(--primary);
+            margin-bottom: 15px;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+        }
+
+        .report-header h2 i {
+            color: var(--success);
+        }
+
+        .report-subtitle {
+            font-size: 1.3rem;
+            color: var(--gray);
+            margin-bottom: 10px;
+        }
+
+        .month-display {
+            display: inline-block;
+            background: linear-gradient(90deg, var(--success) 0%, #45a049 100%);
+            color: white;
+            padding: 10px 30px;
+            border-radius: 25px;
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-top: 15px;
+            box-shadow: 0 4px 15px rgba(76, 175, 80, 0.3);
+        }
+
+        /* Stats Summary */
+        .stats-summary {
+            max-width: 1200px;
+            margin: 0 auto 40px;
+            padding: 0 20px;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            text-align: center;
+            box-shadow: var(--card-shadow);
+            transition: var(--transition);
+            border-top: 4px solid var(--success);
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.15);
+        }
+
+        .stat-icon {
+            font-size: 2.5rem;
+            color: var(--success);
+            margin-bottom: 15px;
+        }
+
+        .stat-number {
+            font-size: 2.2rem;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 5px;
+        }
+
+        .stat-label {
+            color: var(--gray);
+            font-size: 1rem;
+            font-weight: 500;
+        }
+
+        /* Report Table */
+        .table-container {
+            max-width: 1200px;
+            margin: 0 auto 60px;
+            padding: 0 20px;
+            overflow-x: auto;
+        }
+
+        .report-table {
+            width: 100%;
+            background: white;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: var(--card-shadow);
+            border-collapse: separate;
+            border-spacing: 0;
+        }
+
+        .report-table thead {
+            background: linear-gradient(90deg, var(--primary) 0%, #2c3e50 100%);
+        }
+
+        .report-table th {
+            padding: 20px;
+            text-align: center;
+            color: white;
+            font-weight: 600;
+            font-size: 1.1rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            border: none;
+        }
+
+        .report-table th i {
+            margin-right: 10px;
+            color: var(--accent);
+        }
+
+        .report-table tbody tr {
+            transition: var(--transition);
+        }
+
+        .report-table tbody tr:hover {
+            background: #f8f9fa;
+            transform: scale(1.002);
+        }
+
+        .report-table td {
+            padding: 18px;
+            text-align: center;
+            border-bottom: 1px solid #eaeaea;
+            vertical-align: middle;
+        }
+
+        /* Rank Column */
+        .rank-cell {
+            font-weight: 700;
+            font-size: 1.2rem;
+            position: relative;
+        }
+
+        .rank-badge {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto;
+            font-weight: 700;
+            color: white;
+        }
+
+        .rank-1 .rank-badge {
+            background: linear-gradient(135deg, #FFD700 0%, #FFA500 100%);
+        }
+
+        .rank-2 .rank-badge {
+            background: linear-gradient(135deg, #C0C0C0 0%, #A0A0A0 100%);
+        }
+
+        .rank-3 .rank-badge {
+            background: linear-gradient(135deg, #CD7F32 0%, #A0522D 100%);
+        }
+
+        .rank-other .rank-badge {
+            background: linear-gradient(135deg, var(--secondary) 0%, #2980b9 100%);
+        }
+
+        /* Doctor Column */
+        .doctor-cell {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            justify-content: center;
+        }
+
+        .doctor-img {
+            width: 70px;
+            height: 70px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 3px solid #eaeaea;
+            transition: var(--transition);
+        }
+
+        .doctor-cell:hover .doctor-img {
+            transform: scale(1.1);
+            border-color: var(--accent);
+        }
+
+        .doctor-info {
+            text-align: left;
+        }
+
+        .doctor-name {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--primary);
+            margin-bottom: 5px;
+        }
+
+        /* Views Column */
+        .views-cell {
+            font-weight: 700;
+            font-size: 1.2rem;
+            color: var(--success);
+            position: relative;
+        }
+
+        .views-badge {
+            background: rgba(76, 175, 80, 0.1);
+            color: var(--success);
+            padding: 8px 20px;
+            border-radius: 20px;
+            display: inline-block;
+            font-weight: 600;
+            border: 2px solid rgba(76, 175, 80, 0.2);
+        }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            background: white;
+            border-radius: 15px;
+            box-shadow: var(--card-shadow);
+            margin: 20px;
+        }
+
+        .empty-state i {
+            font-size: 4rem;
+            color: #ddd;
+            margin-bottom: 20px;
+        }
+
+        .empty-state h3 {
+            font-size: 1.8rem;
+            color: var(--gray);
+            margin-bottom: 10px;
+        }
+
+        .empty-state p {
+            color: var(--gray);
+            font-size: 1.1rem;
+            max-width: 500px;
+            margin: 0 auto;
+        }
+
+        /* Footer */
+        .footer {
+            text-align: center;
+            padding: 30px;
+            color: var(--gray);
+            background: white;
+            border-top: 1px solid #eaeaea;
+            margin-top: 40px;
+        }
+
+        .footer p {
+            margin-bottom: 10px;
+        }
+
+        .report-date {
+            font-size: 0.9rem;
+            color: #999;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .navbar {
+                flex-direction: column;
+                gap: 20px;
+                padding: 20px;
+            }
+
+            .nav-links {
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+
+            .report-header h2 {
+                font-size: 2rem;
+                flex-direction: column;
+                gap: 10px;
+            }
+
+            .doctor-cell {
+                flex-direction: column;
+                text-align: center;
+                gap: 10px;
+            }
+
+            .doctor-info {
+                text-align: center;
+            }
+
+            .report-table th, 
+            .report-table td {
+                padding: 12px;
+                font-size: 0.9rem;
+            }
+
+            .stats-summary {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .nav-links a {
+                font-size: 0.95rem;
+                padding: 8px 15px;
+            }
+
+            .report-header h2 {
+                font-size: 1.6rem;
+            }
+
+            .month-display {
+                font-size: 1rem;
+                padding: 8px 20px;
+            }
+        }
+
+        /* Print Styles */
+        @media print {
+            .navbar, .footer {
+                display: none;
+            }
+            
+            body {
+                background: white;
+            }
+            
+            .report-table {
+                box-shadow: none;
+                border: 1px solid #ddd;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Navigation Bar -->
+    <nav class="navbar">
+        <div class="brand">
+            <i class="fas fa-chart-line"></i>
+            <h1>Medical Analytics Dashboard</h1>
+        </div>
+
+        <div class="nav-links">
+            <a href="/doctors/">
+                <i class="fas fa-user-md"></i>
+                Doctors List
+            </a>
+            <a href="/users/">
+                <i class="fas fa-users"></i>
+                View Users
+            </a>
+            <a href="/reports/" class="active">
+                <i class="fas fa-trophy"></i>
+                Most Viewed
+            </a>
+        </div>
+    </nav>
+
+    <!-- Report Header -->
+    <header class="report-header">
+        <h2>
+            <i class="fas fa-trophy"></i>
+            Most Viewed Doctors
+        </h2>
+        <p class="report-subtitle">Monthly Analytics Report</p>
+        <div class="month-display">
+            <i class="fas fa-calendar-alt"></i>
+            {{ month }}
+        </div>
+    </header>
+
+    <!-- Statistics Summary -->
+    <div class="stats-summary">
+        <div class="stat-card">
+            <div class="stat-icon">
+                <i class="fas fa-user-md"></i>
+            </div>
+            <div class="stat-number">{{ doctors|length }}</div>
+            <div class="stat-label">Total Doctors</div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-icon">
+                <i class="fas fa-eye"></i>
+            </div>
+            <div class="stat-number">
+                {% if doctors %}
+                    {{ doctors.0.monthly_views|default:"0" }}
+                {% else %}
+                    0
+                {% endif %}
+            </div>
+            <div class="stat-label">Top Views</div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-icon">
+                <i class="fas fa-chart-bar"></i>
+            </div>
+            <div class="stat-number">
+                {% if doctors %}
+                    {% widthratio doctors|length 1 100 %}%
+                {% else %}
+                    0%
+                {% endif %}
+            </div>
+            <div class="stat-label">Active This Month</div>
+        </div>
+    </div>
+
+    <!-- Report Table -->
+    <div class="table-container">
+        {% if doctors %}
+            <table class="report-table">
+                <thead>
+                    <tr>
+                        <th><i class="fas fa-medal"></i> Rank</th>
+                        <th><i class="fas fa-user-md"></i> Doctor Profile</th>
+                        <th><i class="fas fa-stethoscope"></i> Specialization</th>
+                        <th><i class="fas fa-award"></i> Experience</th>
+                        <th><i class="fas fa-eye"></i> Monthly Views</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for doctor in doctors %}
+                        <tr class="rank-{% if forloop.counter == 1 %}1{% elif forloop.counter == 2 %}2{% elif forloop.counter == 3 %}3{% else %}other{% endif %}">
+                            <!-- Rank -->
+                            <td class="rank-cell">
+                                <div class="rank-badge">
+                                    {{ forloop.counter }}
+                                </div>
+                            </td>
+
+                            <!-- Doctor Profile -->
+                            <td class="doctor-cell">
+                                {% if doctor.image %}
+                                    <img class="doctor-img" src="{{ doctor.image.url }}" alt="{{ doctor.doctor_name }}">
+                                {% else %}
+                                    <div class="doctor-img" style="background: #f0f0f0; display: flex; align-items: center; justify-content: center;">
+                                        <i class="fas fa-user-md" style="font-size: 1.5rem; color: #999;"></i>
+                                    </div>
+                                {% endif %}
+                                <div class="doctor-info">
+                                    <div class="doctor-name">{{ doctor.doctor_name }}</div>
+                                </div>
+                            </td>
+
+                            <!-- Specialization -->
+                            <td>
+                                <strong>{{ doctor.specialization }}</strong>
+                            </td>
+
+                            <!-- Experience -->
+                            <td>
+                                <span style="background: rgba(52, 152, 219, 0.1); padding: 6px 15px; border-radius: 15px; font-weight: 600;">
+                                    {{ doctor.experience }} yrs
+                                </span>
+                            </td>
+
+                            <!-- Monthly Views -->
+                            <td class="views-cell">
+                                <span class="views-badge">
+                                    {{ doctor.monthly_views }}
+                                </span>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        {% else %}
+            <div class="empty-state">
+                <i class="fas fa-chart-line"></i>
+                <h3>No Report Data Available</h3>
+                <p>There is no viewing data available for {{ month }}. Check back later for analytics.</p>
+            </div>
+        {% endif %}
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <p>Medical Analytics Dashboard - Most Viewed Doctors Report</p>
+        <p class="report-date">Report generated on {% now "F d, Y H:i" %}</p>
+    </footer>
+
+</body>
+</html>
